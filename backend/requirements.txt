@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+psycopg[binary,pool]>=3.2
+reportlab>=4.0
+uharfbuzz>=0.39  # Thai text shaping in PDFs
+langchain>=1.5
+langchain-openai>=1.8
+python-dotenv>=1.0

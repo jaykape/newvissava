@@ -1,0 +1,35 @@
+/* Stacked fractions for ProductName.tsx. The PDF draws the same shape (bill_pdf.py, FractionText). */
+
+.fraction {
+  display: inline-grid;
+  grid-template-rows: 1fr 1fr;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1;
+  font-size: 0.75em;
+  margin: 0 0.08em;
+}
+
+.fraction-numerator {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.12em 0.08em;
+}
+
+.fraction-denominator {
+  padding: 0.08em 0.12em 0;
+}
+
+.mixed-number {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kept in the text for copy and screen readers, not shown. */
+.fraction-slash {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

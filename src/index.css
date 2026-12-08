@@ -1,0 +1,678 @@
+:root {
+  --text: #1f1f1f;
+  --muted: #6b6b6b;
+  --border: #e5e5e5;
+  --surface: #ffffff;
+  --page: #fafafa;
+  --accent: #2563eb;
+  --danger: #c62828;
+  --success: #2e7d32;
+  --accent-hover: #1d4ed8;
+  --hover: #f5f5f5;
+  --soft: #ececec;
+  --subtle: #f2f2f2;
+  --highlight: #eef2ff;
+  --badge-bg: #e3ecfd;
+  --badge-text: #1d4ed8;
+  --open-border: #c8d3f0;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+/* Dark mode: the sidebar switch sets data-theme on <html>. */
+:root[data-theme="dark"] {
+  --text: #e8e8e8;
+  --muted: #9a9a9a;
+  --border: #333333;
+  --surface: #1e1e1e;
+  --page: #141414;
+  --accent: #3b82f6;
+  --danger: #ef5350;
+  --success: #66bb6a;
+  --accent-hover: #2563eb;
+  --hover: #2a2a2a;
+  --soft: #2e2e2e;
+  --subtle: #262626;
+  --highlight: #1e2a4a;
+  --badge-bg: #1e2a4a;
+  --badge-text: #93b4fb;
+  --open-border: #34477a;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: "Inter", "Noto Sans Thai", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---- Layout: sidebar on the left, pages on the right ---- */
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sidebar {
+  width: 160px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.logo {
+  text-align: center;
+}
+
+.theme-toggle {
+  margin-top: auto;
+}
+
+.sidebar-item {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  text-align: left;
+}
+
+.sidebar-item:hover {
+  background: var(--hover);
+}
+
+.sidebar-item.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.page {
+  width: 100%;
+  padding: 24px 32px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+/* ---- Controls ---- */
+
+input,
+select,
+textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+input.short {
+  width: 110px;
+}
+
+input.num {
+  text-align: right;
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+/* A link that looks like a button, e.g. a download. */
+a.button {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.button:hover {
+  background: var(--hover);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+button.icon {
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- Building blocks ---- */
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.grow {
+  flex: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.card {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card-title {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.filter {
+  margin-top: 16px;
+  width: 320px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.row-actions button+button {
+  margin-left: 6px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.pad {
+  padding: 16px 0;
+}
+
+.state {
+  padding: 8px 0;
+  color: var(--muted);
+}
+
+.state.error,
+.message.error {
+  color: var(--danger);
+}
+
+.message {
+  margin-top: 12px;
+}
+
+.message.success {
+  color: var(--success);
+}
+
+.badge {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stats>div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--subtle);
+}
+
+.stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats .owe {
+  color: var(--danger);
+}
+
+/* ---- Tables ---- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+th,
+td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Bills ---- */
+
+.bill {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.bill.open {
+  border-color: var(--open-border);
+}
+
+/* The bill just saved: a short glow so it is easy to spot in the list. */
+.bill.just-saved {
+  animation: just-saved 2s ease-out;
+}
+
+@keyframes just-saved {
+  from {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.bill-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+
+div.bill-head {
+  font-weight: 600;
+}
+
+.bill-no {
+  width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-total {
+  min-width: 110px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  width: 12px;
+  color: var(--muted);
+}
+
+.bill-body,
+.editor {
+  padding: 0 16px 16px;
+}
+
+.bill-filters {
+  flex-wrap: wrap;
+}
+
+.bill-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 4px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bill-note {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.editor>.field {
+  margin-top: 16px;
+}
+
+.add-line {
+  width: 60%;
+  margin-top: 12px;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 18px;
+}
+
+/* ---- Chat ---- */
+
+.chat-layout {
+  display: flex;
+  height: 100vh;
+}
+
+.chat-list {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.chat-list .primary {
+  margin-bottom: 8px;
+}
+
+.chat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.chat-row.active {
+  background: var(--soft);
+}
+
+.chat-item {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-row.active .chat-item:hover {
+  background: transparent;
+}
+
+/* The ⋯ button shows on hover, on the open chat, and while its menu is open. */
+.chat-menu-button {
+  visibility: hidden;
+}
+
+.chat-row:hover .chat-menu-button,
+.chat-row.active .chat-menu-button,
+.chat-row.menu-open .chat-menu-button,
+.chat-menu-button:focus-visible {
+  visibility: visible;
+}
+
+.chat-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+.chat-menu button {
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
+.chat-menu button:hover {
+  background: var(--hover);
+}
+
+.chat-rename {
+  width: 100%;
+}
+
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 32px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.chat-empty {
+  margin: auto;
+  color: var(--muted);
+}
+
+.chat-message {
+  max-width: 80%;
+  white-space: pre-wrap;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+
+.chat-message.assistant {
+  align-self: flex-start;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
+  width: 100%;
+  margin: 12px auto 0;
+}
+
+.chat-input textarea {
+  flex: 1;
+  resize: none;
+  border-radius: 18px;
+  padding: 10px 16px;
+}
+
+/* ---- Thai date box: dd/mm/Buddhist year, with a calendar button ---- */
+
+.thai-date {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.thai-date-text {
+  width: 120px;
+  font-variant-numeric: tabular-nums;
+}
+
+.thai-date-text[aria-invalid="true"]:not(:placeholder-shown) {
+  border-color: var(--danger);
+}
+
+/* Kept in the page so the calendar opens next to the box, but never seen or clicked. */
+.thai-date-picker {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Bill editor: drag handle to reorder lines, and the discount input */
+.drag-cell {
+  width: 1%;
+  padding-right: 0;
+}
+
+button.drag-handle {
+  cursor: grab;
+  touch-action: none; /* lets touch screens drag instead of scrolling */
+  line-height: 0;
+}
+
+tr.dragging {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+
+tr.dragging button.drag-handle {
+  cursor: grabbing;
+}
+
+input.tiny {
+  width: 56px;
+}
+
+.percent {
+  white-space: nowrap;
+}
