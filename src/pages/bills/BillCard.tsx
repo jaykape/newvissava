@@ -1,12 +1,15 @@
-import type { Bill, Customer, New, Product } from "../../types";
+import type { Bill, New, Party, Product } from "../../types";
+import type { Side } from "../../sides";
 import BillEditor from "./BillEditor";
 import ProductName from "../../components/ProductName";
-import { baht, billTotal, dateLabel, lineTotal } from "../../utils";
+import { baht, billTotal, lineTotal, shortDateLabel } from "../../utils";
 
 type Props = {
+  side: Side;
   bill: Bill;
-  customers: Customer[];
+  parties: Party[];
   products: Product[];
+  bills: Bill[]; // all of this side's bills, for the editor's old bill number check
   open: boolean; // lines shown
   editing: boolean; // the editor replaces the lines
   justSaved: boolean; // highlighted
@@ -19,25 +22,30 @@ type Props = {
 
 // One bill in the list: a row-like head; click it to show the lines, with edit and delete from there.
 export default function BillCard(props: Props) {
-  const { bill, customers, products, open, editing, justSaved } = props;
-  const customerName = customers.find((c) => c.id === bill.customer_id)?.name ?? "?";
+  const { side, bill, parties, products, open, editing, justSaved } = props;
+  const partyName = parties.find((c) => c.id === bill.party_id)?.name ?? "?";
+  const number = `${side.idPrefix}${bill.id}`;
   const product = (id: number) => products.find((p) => p.id === id);
 
   return (
-    <div id={`bill-${bill.id}`} className={`bill ${open ? "open" : ""} ${justSaved ? "just-saved" : ""}`}>
+    <div id={`${side.bills.slice(1)}-${bill.id}`} className={`bill ${open ? "open" : ""} ${justSaved ? "just-saved" : ""}`}>
       <button className="bill-head" onClick={props.onToggle} aria-expanded={open}>
         <span className="chevron">{open ? "▾" : "▸"}</span>
-        <span className="bill-no">B-{bill.id}</span>
-        <span className="grow">{customerName}</span>
-        <span className="muted">{dateLabel(bill.date)}</span>
-        <span className="muted">{bill.lines.length} รายการ</span>
+        <span className="bill-no">{number}</span>
+        <span className="grow">{partyName}</span>
+        {/* Minimum-width, right-aligned cells so the columns line up; old id is kept even when empty */}
+        <span className="muted bill-head-old-id">{bill.old_id}</span>
+        <span className="muted bill-head-date">{shortDateLabel(bill.date)}</span>
+        <span className="muted bill-head-items">{bill.lines.length} รายการ</span>
         <strong className="bill-total">฿{baht(billTotal(bill))}</strong>
       </button>
 
       {open && editing && (
         <BillEditor
-          customers={customers}
+          side={side}
+          parties={parties}
           products={products}
+          bills={props.bills}
           initial={bill}
           onSave={props.onSave}
           onCancel={props.onCancelEdit}
@@ -72,11 +80,13 @@ export default function BillCard(props: Props) {
           </table>
           {bill.note && <div className="bill-note">หมายเหตุ: {bill.note}</div>}
           <div className="actions">
-            <button className="danger" onClick={props.onRemove}>ลบบิล</button>
+            <button className="danger" onClick={props.onRemove}>ลบ{side.bill}</button>
             {/* The backend builds the PDF (ใบส่งสินค้าชั่วคราว); not available with dummy data */}
-            <a className="button" href={`/api/bills/${bill.id}/pdf`} download={`B-${bill.id}.pdf`}>
-              ดาวน์โหลด PDF
-            </a>
+            {side.pdf && (
+              <a className="button" href={`/api${side.bills}/${bill.id}/pdf`} download={`${number}.pdf`}>
+                ดาวน์โหลด PDF
+              </a>
+            )}
             <button onClick={props.onEdit}>แก้ไข</button>
           </div>
         </div>

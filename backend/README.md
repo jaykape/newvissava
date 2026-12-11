@@ -24,6 +24,7 @@ psql -U postgres -h localhost -p 5433 -d test-vissava -f sql/17_rubber_feet_insi
 psql -U postgres -h localhost -p 5433 -d test-vissava -f sql/18_screw_unit_variants.sql # น็อต กล่อง/ตัว/ลัง
 psql -U postgres -h localhost -p 5433 -d test-vissava -f sql/19_mirror_sizes.sql # กระจกเงา ตามขนาดที่กำหนด
 psql -U postgres -h localhost -p 5433 -d test-vissava -f sql/21_plug_unit_variants.sql # ตุ๊กตา มุม/ตัน/ทะลุ x ตัว/ถุง/กระสอบ, ฐานตุ๊กตา x ตัว/กระสอบ (13)
+psql -U postgres -h localhost -p 5433 -d test-vissava -f sql/24_rubber_feet_sack.sql # ขายาง x ตัว/กระสอบ (22)
 ```
 
 Pack sizes are separate products (e.g. `SP-RUB-03-BK-SK30`, unit กระสอบ) so each keeps its own price.
@@ -41,6 +42,11 @@ Migrations for a database made with older files (a fresh setup does not need the
   and `bills.note` (a comment on the bill, shown in the app only, not on the PDF).
 - `14_dimension_spacing.sql`: writes dimensions in product names as "a x b" ("½x1¼" -> "½ x 1¼"). The app does
   the same to every name it saves (`dimension_spacing` in `app/routers/products.py`).
+- `22_suppliers_stock.sql`: adds the supplier side (`suppliers`, `purchases`, `purchase_lines`,
+  `supplier_payments`) and the stock count on products (`stock_count`, `stock_date`).
+- `23_bill_old_id.sql` (after 22): adds `old_id` to `bills` and `purchases`, the number on an old paper bill
+  (digits and `/` only, e.g. `091/2453`), optional and unique per table.
+- `25_product_printed_name.sql`: adds `products.printed_name` (ชื่อในบิล), printed on PDFs instead of the name when set.
 - `20_bill_line_discount.sql`: adds `bill_lines.discount` (ส่วนลด, percent, 0 for existing lines) and
   `bill_lines.amount`, the line total after the discount, rounded per line. Every total and balance sums `amount`.
 - `05_cleanup_products.sql`: moves bill lines from `STL-SQ-1` to the catalogue's `ST-SQ-8H`
@@ -48,6 +54,7 @@ Migrations for a database made with older files (a fresh setup does not need the
 
 Prices are not stored. A customer's price for a product is the `unit_price` on their latest
 bill line for it (`app/routers/prices.py`), so the price list changes only by saving bills.
+A supplier's cost price works the same way, from their incoming batches (นำเข้า).
 Each line also has a `discount` percent, taken off `volume x unit_price`; `unit_price` is before it.
 The PDF has a ส่วนลด column, left blank on lines with no discount.
 
@@ -70,7 +77,20 @@ API docs: http://localhost:8000/docs
 - `app/db.py`: connection pool; one transaction per request
 - `app/schemas.py`: request and response shapes, the same as `src/types.ts`
 - `app/errors.py`: Thai error messages and money and number checks
-- `app/routers/`: customers (with balance), products, prices (read-only, from bills), bills, payments, chats
+- `app/sides.py`: the customer side and the supplier side. Suppliers mirror customers table for table
+  (suppliers, purchases = นำเข้า, purchase_lines, supplier_payments), so `parties`, `bills`, `payments` and
+  `prices` in `app/routers/` each build one router per side: `/customers` + `/bills` + `/payments`, and
+  `/suppliers` + `/purchases` + `/supplier-payments`. In the API both sides use the same shapes: a customer
+  or supplier is a party (`party_id`), and a bill or incoming batch is a bill. Only customer bills have a PDF.
+- `app/routers/`: parties (customers and suppliers, with balance), products (with stock), prices (read-only,
+  from bills), bills, payments, chats
+
+## Stock
+
+A product's stock count (`products.stock_count`) is what was on hand at the end of `stock_date`. Remaining stock is
+that count, plus incoming batch lines dated after it, minus bill lines dated after it (`app/routers/products.py`).
+A product never counted shows no remaining figure. A recount overwrites the old count; no history is kept.
+Each pack size is its own product, with its own stock.
 - `app/bill_pdf.py`: `GET /api/bills/{id}/pdf`, the bill as a delivery note (ใบส่งสินค้าชั่วคราว) with
   signature boxes for ผู้รับของ, ผู้ส่งของ and ผู้เช็คของ. Built with ReportLab; Thai shaping needs `uharfbuzz`.
   Fonts are bundled in `app/fonts` (SIL Open Font License): Sarabun for text, Noto Sans Math for ⧄ and Φ.

@@ -17,6 +17,12 @@ export function dateLabel(date: string) {
   return `${d}/${m}/${Number(y) + BE}`;
 }
 
+// "2027-04-13" -> "13 / 4 / 70": no leading zeros, last two digits of the Buddhist year.
+export function shortDateLabel(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${d} / ${m} / ${String(y + BE).slice(-2)}`;
+}
+
 // "28/11/2569", "28/11/69", "28-11-2569" or "28.11.2569" -> "2026-11-28"; null if it is not a real date.
 // The year is Buddhist: 4 digits, or 2 digits for 25xx.
 export function parseThaiDate(text: string): string | null {

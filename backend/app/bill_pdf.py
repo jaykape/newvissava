@@ -183,7 +183,7 @@ def _thai_date(iso: str) -> str:
 
 def bill_pdf(bill: dict, customer_name: str, products: dict[int, dict]) -> bytes:
     """bill: {id, date, lines: [{product_id, volume, unit_price, discount}]} with decimal strings, as the API sends it.
-    products: product id -> {sku, name_th, unit}."""
+    products: product id -> {sku, name_th, unit}; name_th is the name to print (printed_name if set)."""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,

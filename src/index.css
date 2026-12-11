@@ -15,6 +15,8 @@
   --badge-bg: #e3ecfd;
   --badge-text: #1d4ed8;
   --open-border: #c8d3f0;
+  --group-customer: #dffbef;
+  --group-supplier: #f2c9f1;
   --radius: 8px;
   color-scheme: light;
 }
@@ -37,6 +39,8 @@
   --badge-bg: #1e2a4a;
   --badge-text: #93b4fb;
   --open-border: #34477a;
+  --group-customer: #1f4a3e;
+  --group-supplier: #33203a;
   color-scheme: dark;
 }
 
@@ -95,8 +99,36 @@ main {
   margin-top: auto;
 }
 
+/* Customer pages and supplier pages are grouped on their own faint tint. */
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+.sidebar-group.customer {
+  background: var(--group-customer);
+}
+
+.sidebar-group.supplier {
+  background: var(--group-supplier);
+}
+
+/* On a tinted group, hover darkens the tint instead of covering it with the plain hover grey. */
+.sidebar-group.customer .sidebar-item:not(.active):hover,
+.sidebar-group.supplier .sidebar-item:not(.active):hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+[data-theme="dark"] .sidebar-group.customer .sidebar-item:not(.active):hover,
+[data-theme="dark"] .sidebar-group.supplier .sidebar-item:not(.active):hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
 .sidebar-item {
-  padding: 10px 16px;
+  padding: 7px 16px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -150,6 +182,28 @@ select:focus,
 textarea:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
+}
+
+/* An input with a small button inside it, on the right (e.g. the AI SKU button on สินค้า). */
+.input-with-button {
+  position: relative;
+  display: inline-flex;
+}
+
+.input-with-button input {
+  padding-right: 58px;
+}
+
+.input-with-button button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  color: var(--accent);
 }
 
 input.short {
@@ -334,7 +388,8 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-.stats .owe {
+.stats .owe,
+td .owe {
   color: var(--danger);
 }
 
@@ -411,6 +466,27 @@ div.bill-head {
 .bill-no {
   width: 64px;
   font-variant-numeric: tabular-nums;
+}
+
+.bill-head .bill-head-old-id,
+.bill-head .bill-head-date,
+.bill-head .bill-head-items {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-head .bill-head-old-id {
+  min-width: 80px;
+}
+
+.bill-head .bill-head-date {
+  min-width: 96px;
+}
+
+.bill-head .bill-head-items {
+  min-width: 80px;
 }
 
 .bill-total {
@@ -630,7 +706,8 @@ div.bill-head {
   font-variant-numeric: tabular-nums;
 }
 
-.thai-date-text[aria-invalid="true"]:not(:placeholder-shown) {
+.thai-date-text[aria-invalid="true"]:not(:placeholder-shown),
+.editor input[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
@@ -646,6 +723,7 @@ div.bill-head {
   opacity: 0;
   pointer-events: none;
 }
+
 /* Bill editor: drag handle to reorder lines, and the discount input */
 .drag-cell {
   width: 1%;
@@ -654,7 +732,8 @@ div.bill-head {
 
 button.drag-handle {
   cursor: grab;
-  touch-action: none; /* lets touch screens drag instead of scrolling */
+  touch-action: none;
+  /* lets touch screens drag instead of scrolling */
   line-height: 0;
 }
 
@@ -675,4 +754,52 @@ input.tiny {
 
 .percent {
   white-space: nowrap;
+}
+
+/* Products: the stock count and its date, in the edit row */
+.stock-edit {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+/* Products: the edit spans two rows (names and buttons, then ชื่อในบิล and the stock count) */
+tr.edit-top td {
+  border-bottom: none;
+}
+
+tr.edit-top input,
+input.wide {
+  width: 100%;
+  min-width: 0;
+}
+
+.small {
+  font-size: 12px;
+}
+
+/* A popup form (native <dialog>), e.g. the customer report's month range */
+dialog.popup {
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  min-width: 340px;
+}
+
+dialog.popup::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+dialog.popup .month-fields {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+dialog.popup input.year {
+  width: 80px;
 }

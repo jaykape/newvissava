@@ -1,9 +1,10 @@
 import { useState } from "react";
-import type { Balance, Customer, New, Payment, PaymentType } from "../types";
+import type { Balance, New, Party, Payment, PaymentType } from "../types";
+import type { Side } from "../sides";
 import { api } from "../api";
 import { useApi } from "../hooks/useApi";
 import AsyncView from "../components/AsyncView";
-import CustomerSelect from "../components/CustomerSelect";
+import PartySelect from "../components/PartySelect";
 import { baht, dateLabel, errText, today } from "../utils";
 import ThaiDateInput from "../components/ThaiDateInput";
 
@@ -12,17 +13,18 @@ const typeLabel: Record<PaymentType, string> = { cash: "เงินสด", tra
 type Form = { type: PaymentType; date: string; amount: string; note: string };
 const newForm = (): Form => ({ type: "transfer", date: today(), amount: "", note: "" });
 
-// Pick a customer, then see and change their payments.
-export default function Payments({ isActive }: { isActive: boolean }) {
-  const customers = useApi<Customer[]>("/customers", isActive);
-  const [customer, setCustomer] = useState<Customer | null>(null);
-  const payments = useApi<Payment[]>(customer ? `/customers/${customer.id}/payments` : null, isActive);
-  const balance = useApi<Balance>(customer ? `/customers/${customer.id}/balance` : null, isActive);
+// Pick a party (or supplier), then see and change their payments and balance.
+export default function Payments({ side, isActive }: { side: Side; isActive: boolean }) {
+  const parties = useApi<Party[]>(side.parties, isActive);
+  const [party, setParty] = useState<Party | null>(null);
+  const payments = useApi<Payment[]>(party ? `${side.parties}/${party.id}/payments` : null, isActive);
+  const balance = useApi<Balance>(party ? `${side.parties}/${party.id}/balance` : null, isActive);
 
   const [adding, setAdding] = useState<Form>(newForm);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editing, setEditing] = useState<Form>(newForm);
   const [error, setError] = useState<string | null>(null);
+  const idPrefix = `payments${side.parties.replace("/", "-")}`; // keeps input ids unique: both sides are on the page
 
   // Runs a change, then reloads the list and the balance. Returns false if the server refused.
   async function run(change: () => Promise<unknown>) {
@@ -38,18 +40,18 @@ export default function Payments({ isActive }: { isActive: boolean }) {
     }
   }
 
-  const body = (f: Form): New<Payment> => ({ ...f, customer_id: customer!.id, amount: f.amount.trim() });
+  const body = (f: Form): New<Payment> => ({ ...f, party_id: party!.id, amount: f.amount.trim() });
 
   async function add() {
-    if (await run(() => api("/payments", "POST", body(adding)))) setAdding(newForm());
+    if (await run(() => api(side.payments, "POST", body(adding)))) setAdding(newForm());
   }
 
   async function saveEdit() {
-    if (await run(() => api(`/payments/${editingId}`, "PUT", body(editing)))) setEditingId(null);
+    if (await run(() => api(`${side.payments}/${editingId}`, "PUT", body(editing)))) setEditingId(null);
   }
 
   async function remove(p: Payment) {
-    if (confirm(`ลบการชำระเงิน ${p.amount} บาท?`)) await run(() => api(`/payments/${p.id}`, "DELETE"));
+    if (confirm(`ลบ${side.paymentsTitle} ${p.amount} บาท?`)) await run(() => api(`${side.payments}/${p.id}`, "DELETE"));
   }
 
   // The same inputs serve the add form and the edit row.
@@ -70,17 +72,18 @@ export default function Payments({ isActive }: { isActive: boolean }) {
 
   return (
     <div className="page">
-      <h1>การชำระเงิน</h1>
+      <h1>{side.paymentsTitle}</h1>
 
       <div className="field">
-        <label htmlFor="payments-customer">ลูกค้า</label>
-        <AsyncView state={customers}>
+        <label htmlFor={`${idPrefix}-party`}>{side.party}</label>
+        <AsyncView state={parties}>
           {(list) => (
-            <CustomerSelect
-              id="payments-customer"
-              customers={list}
+            <PartySelect
+              id={`${idPrefix}-party`}
+              parties={list}
+              word={side.party}
               onChange={(c) => {
-                setCustomer(c);
+                setParty(c);
                 setEditingId(null);
               }}
             />
@@ -88,16 +91,16 @@ export default function Payments({ isActive }: { isActive: boolean }) {
         </AsyncView>
       </div>
 
-      {!customer && <div className="muted pad">เลือกลูกค้าเพื่อดูการชำระเงิน</div>}
+      {!party && <div className="muted pad">เลือก{side.party}เพื่อดู{side.paymentsTitle}</div>}
 
-      {customer && (
+      {party && (
         <>
           <AsyncView state={balance}>
             {(b) => (
               <div className="stats">
-                <div><span className="muted">ยอดบิลรวม</span><strong>{baht(Number(b.billed))}</strong></div>
-                <div><span className="muted">ชำระแล้ว</span><strong>{baht(Number(b.paid))}</strong></div>
-                <div><span className="muted">คงค้าง</span><strong className={Number(b.balance) > 0 ? "owe" : ""}>{baht(Number(b.balance))}</strong></div>
+                <div><span className="muted">{side.billedLabel}</span><strong>{baht(Number(b.billed))}</strong></div>
+                <div><span className="muted">{side.paidLabel}</span><strong>{baht(Number(b.paid))}</strong></div>
+                <div><span className="muted">{side.owedLabel}</span><strong className={Number(b.balance) > 0 ? "owe" : ""}>{baht(Number(b.balance))}</strong></div>
               </div>
             )}
           </AsyncView>
@@ -112,7 +115,7 @@ export default function Payments({ isActive }: { isActive: boolean }) {
             <AsyncView state={payments}>
               {(list) =>
                 list.length === 0 ? (
-                  <div className="muted pad">ยังไม่มีการชำระเงิน</div>
+                  <div className="muted pad">ยังไม่มี{side.paymentsTitle}</div>
                 ) : (
                   <table>
                     <thead>

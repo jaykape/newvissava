@@ -1,22 +1,25 @@
 import { useState } from "react";
-import type { Bill, Customer, New, Product } from "../../types";
+import type { Bill, New, Party, Product } from "../../types";
+import type { Side } from "../../sides";
 import { api } from "../../api";
 import { useApi } from "../../hooks/useApi";
 import AsyncView from "../../components/AsyncView";
-import CustomerSelect from "../../components/CustomerSelect";
+import PartySelect from "../../components/PartySelect";
 import ThaiDateInput from "../../components/ThaiDateInput";
 import { dateLabel, errText } from "../../utils";
 import BillCard from "./BillCard";
 import BillEditor from "./BillEditor";
 import { useBillList } from "./useBillList";
 
-// The bills, newest first, filterable by customer and date (see useBillList).
+// Bills to customers, or incoming batches from suppliers (by side): newest first, filterable by party
+// and date (see useBillList).
 // Each is a card (BillCard); a saved bill is opened, highlighted and brought into view.
-export default function Bills({ isActive }: { isActive: boolean }) {
-  const bills = useApi<Bill[]>("/bills", isActive);
-  const customers = useApi<Customer[]>("/customers", isActive);
+export default function Bills({ side, isActive }: { side: Side; isActive: boolean }) {
+  const bills = useApi<Bill[]>(side.bills, isActive);
+  const parties = useApi<Party[]>(side.parties, isActive);
   const products = useApi<Product[]>("/products", isActive);
-  const list = useBillList(bills.data);
+  const anchor = side.bills.slice(1); // "bills" or "purchases": keeps element ids unique
+  const list = useBillList(bills.data, anchor);
 
   const [creating, setCreating] = useState(false);
   const [openIds, setOpenIds] = useState<number[]>([]); // expanded bills
@@ -48,7 +51,7 @@ export default function Bills({ isActive }: { isActive: boolean }) {
   }
 
   async function create(bill: New<Bill>) {
-    const result = await run(() => api<Bill>("/bills", "POST", bill));
+    const result = await run(() => api<Bill>(side.bills, "POST", bill));
     if (result) {
       setCreating(false);
       show(result);
@@ -57,7 +60,7 @@ export default function Bills({ isActive }: { isActive: boolean }) {
   }
 
   async function update(id: number, bill: New<Bill>) {
-    const result = await run(() => api<Bill>(`/bills/${id}`, "PUT", bill));
+    const result = await run(() => api<Bill>(`${side.bills}/${id}`, "PUT", bill));
     if (result) {
       setEditingId(null);
       show(result);
@@ -66,35 +69,37 @@ export default function Bills({ isActive }: { isActive: boolean }) {
   }
 
   async function remove(bill: Bill) {
-    if (confirm(`ลบบิล B-${bill.id}?`)) await run(() => api(`/bills/${bill.id}`, "DELETE"));
+    if (confirm(`ลบ${side.bill} ${side.idPrefix}${bill.id}?`)) await run(() => api(`${side.bills}/${bill.id}`, "DELETE"));
   }
 
   return (
     <div className="page">
       <div className="page-head">
-        <h1>บิล</h1>
+        <h1>{side.billsTitle}</h1>
         {!creating && (
-          <button className="primary" onClick={() => setCreating(true)}>เปิดบิลใหม่</button>
+          <button className="primary" onClick={() => setCreating(true)}>{side.newBill}</button>
         )}
       </div>
       {error && <div className="message error">{error}</div>}
       {saved && (
         <div className="message success">
-          บันทึกบิล B-{saved.id} แล้ว · วันที่ {dateLabel(saved.date)}
+          บันทึก{side.bill} {side.idPrefix}{saved.id} แล้ว · วันที่ {dateLabel(saved.date)}
         </div>
       )}
 
-      <AsyncView state={customers}>
-        {(customerList) => (
+      <AsyncView state={parties}>
+        {(partyList) => (
           <AsyncView state={products}>
             {(productList) => (
               <>
                 {creating && (
                   <div className="bill open">
-                    <div className="bill-head">บิลใหม่</div>
+                    <div className="bill-head">{side.bill}ใหม่</div>
                     <BillEditor
-                      customers={customerList}
+                      side={side}
+                      parties={partyList}
                       products={productList}
+                      bills={bills.data ?? []}
                       initial={null}
                       onSave={create}
                       onCancel={() => setCreating(false)}
@@ -102,20 +107,21 @@ export default function Bills({ isActive }: { isActive: boolean }) {
                   </div>
                 )}
 
-                <div className="card bill-list" id="bill-list">
+                <div className="card bill-list" id={`${anchor}-list`}>
                   <div className="row bill-filters">
                     <div className="field grow">
-                      <label htmlFor="bills-filter-customer">ลูกค้า</label>
-                      <CustomerSelect
-                        key={list.customerBox}
-                        id="bills-filter-customer"
-                        customers={customerList}
-                        onChange={list.filterCustomer}
+                      <label htmlFor={`${anchor}-filter-party`}>{side.party}</label>
+                      <PartySelect
+                        key={list.partyBox}
+                        id={`${anchor}-filter-party`}
+                        parties={partyList}
+                        word={side.party}
+                        onChange={list.filterParty}
                       />
                     </div>
                     <div className="field">
-                      <label htmlFor="bills-filter-date">วันที่</label>
-                      <ThaiDateInput id="bills-filter-date" value={list.date} onChange={list.filterDate} optional />
+                      <label htmlFor={`${anchor}-filter-date`}>วันที่</label>
+                      <ThaiDateInput id={`${anchor}-filter-date`} value={list.date} onChange={list.filterDate} optional />
                     </div>
                     <button onClick={list.clearFilters} disabled={!list.filtering}>ล้างตัวกรอง</button>
                   </div>
@@ -127,8 +133,8 @@ export default function Bills({ isActive }: { isActive: boolean }) {
                         <div className="bill-count">
                           <span className="muted">
                             {list.filtered.length === 0
-                              ? list.filtering ? "ไม่พบบิลที่ตรงกับตัวกรอง" : "ยังไม่มีบิล"
-                              : `บิลที่ ${list.from}–${list.to} จาก ${list.filtered.length} บิล`}
+                              ? list.filtering ? `ไม่พบ${side.bill}ที่ตรงกับตัวกรอง` : `ยังไม่มี${side.bill}`
+                              : `${side.bill}ที่ ${list.from}–${list.to} จาก ${list.filtered.length} ใบ`}
                           </span>
                           {list.pageCount > 1 && (
                             <div className="pager">
@@ -142,9 +148,11 @@ export default function Bills({ isActive }: { isActive: boolean }) {
                         {list.shown.map((bill) => (
                           <BillCard
                             key={bill.id}
+                            side={side}
                             bill={bill}
-                            customers={customerList}
+                            parties={partyList}
                             products={productList}
+                            bills={bills.data ?? []}
                             open={openIds.includes(bill.id) || editingId === bill.id}
                             editing={editingId === bill.id}
                             justSaved={saved?.id === bill.id}

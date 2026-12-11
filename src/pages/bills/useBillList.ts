@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
-import type { Bill, Customer } from "../../types";
+import type { Bill, Party } from "../../types";
 
 const PAGE_SIZE = 50; // bills drawn at once; the rest are on later pages
 
-// Which bills the list shows: filtered by customer and date, PAGE_SIZE per page.
+// Which bills the list shows: filtered by party and date, PAGE_SIZE per page.
 // With no filter set it shows every bill. `bills` is newest first (by date, from the API).
-export function useBillList(bills: Bill[] | null) {
+// `anchor` prefixes the element ids it scrolls to ("bills" or "purchases": both pages are on the page).
+export function useBillList(bills: Bill[] | null, anchor: string) {
   // Filters: null / "" means "any".
-  const [customerId, setCustomerId] = useState<number | null>(null);
+  const [partyId, setPartyId] = useState<number | null>(null);
   const [date, setDate] = useState("");
-  const [customerBox, setCustomerBox] = useState(0); // bump to empty the customer search box
+  const [partyBox, setPartyBox] = useState(0); // bump to empty the party search box
   const [page, setPage] = useState(0);
 
   const filtered = (bills ?? []).filter(
-    (b) => (customerId === null || b.customer_id === customerId) && (date === "" || b.date === date),
+    (b) => (partyId === null || b.party_id === partyId) && (date === "" || b.date === date),
   );
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const shownPage = Math.min(page, pageCount - 1); // a filter or a delete can shrink the list
   const shown = filtered.slice(shownPage * PAGE_SIZE, (shownPage + 1) * PAGE_SIZE);
-  const filtering = customerId !== null || date !== "";
+  const filtering = partyId !== null || date !== "";
   const from = filtered.length === 0 ? 0 : shownPage * PAGE_SIZE + 1;
   const to = shownPage * PAGE_SIZE + shown.length;
 
-  function filterCustomer(c: Customer | null) {
-    setCustomerId(c?.id ?? null);
+  function filterParty(c: Party | null) {
+    setPartyId(c?.id ?? null);
     setPage(0);
   }
 
@@ -34,13 +35,13 @@ export function useBillList(bills: Bill[] | null) {
 
   function turnTo(p: number) {
     setPage(p);
-    document.getElementById("bill-list")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    document.getElementById(`${anchor}-list`)?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   function clearFilters() {
-    setCustomerId(null);
+    setPartyId(null);
     setDate("");
-    setCustomerBox((n) => n + 1);
+    setPartyBox((n) => n + 1);
     setPage(0);
   }
 
@@ -62,14 +63,14 @@ export function useBillList(bills: Bill[] | null) {
       setPage(target);
       return;
     }
-    document.getElementById(`bill-${revealing.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    document.getElementById(`${anchor}-${revealing.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
     setRevealing(null);
   });
 
   const reveal = (id: number) => setRevealing({ id, before: bills });
 
   return {
-    filtered, shown, shownPage, pageCount, from, to, filtering, date, customerBox,
-    filterCustomer, filterDate, clearFilters, turnTo, reveal,
+    filtered, shown, shownPage, pageCount, from, to, filtering, date, partyBox,
+    filterParty, filterDate, clearFilters, turnTo, reveal,
   };
 }

@@ -13,7 +13,7 @@ from langchain.tools import tool
 from psycopg import Connection
 
 from .db import pool
-from .routers.customers import BALANCE_SQL
+from .routers.parties import BALANCE_SQL
 from .routers.products import dimension_spacing
 
 MAX_ROWS = 100  # the most rows any tool returns, to keep answers small

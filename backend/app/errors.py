@@ -42,6 +42,16 @@ def percent(text: str, message: str) -> Decimal:
     return Decimal(t).quantize(Decimal("0.01"))
 
 
+def nonnegative_number(text: str, message: str) -> Decimal:
+    try:
+        value = Decimal(text.strip())
+    except (InvalidOperation, AttributeError):
+        raise bad_request(message) from None
+    if not value.is_finite() or value < 0:
+        raise bad_request(message)
+    return value
+
+
 def positive_number(text: str, message: str) -> Decimal:
     try:
         value = Decimal(text.strip())

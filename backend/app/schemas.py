@@ -1,5 +1,7 @@
 """Request and response shapes, matching the frontend's src/types.ts.
 Money, prices and volumes are decimal strings; dates are "YYYY-MM-DD"; months "YYYY-MM".
+A "party" is a customer or a supplier, and a "bill" is a bill to a customer or a purchase (นำเข้า)
+from a supplier: both sides use the same shapes (app/sides.py).
 """
 import datetime as dt
 from typing import Literal
@@ -9,12 +11,12 @@ from pydantic import BaseModel
 PaymentType = Literal["cash", "transfer", "cheque"]
 
 
-class CustomerIn(BaseModel):
+class PartyIn(BaseModel):
     name: str
     aliases: list[str] = []
 
 
-class Customer(CustomerIn):
+class Party(PartyIn):
     id: int
 
 
@@ -23,14 +25,34 @@ class ProductIn(BaseModel):
     name_th: str
     unit: str = ""
     aliases: str = ""  # other names in one string, searched by "contains"
+    printed_name: str = ""  # ชื่อในบิล: printed on PDFs instead of name_th; "" = name_th
+    stock_count: str = ""  # the last stock count; "" with no stock_date: never counted
+    stock_date: dt.date | None = None  # the count is what was on hand at the end of this day
 
 
-class Product(ProductIn):
+class SkuSuggestionIn(BaseModel):
+    name_th: str
+    unit: str = ""
+
+
+class SkuSuggestion(BaseModel):
+    sku: str  # one AI-guessed SKU, not taken by any product
+
+
+class Product(BaseModel):
     id: int
+    sku: str
+    name_th: str
+    unit: str
+    aliases: str
+    printed_name: str  # "" = PDFs print name_th
+    stock_count: str | None
+    stock_date: str | None
+    remaining: str | None  # stock_count + purchased - sold after stock_date; None if never counted
 
 
 class PricePoint(BaseModel):
-    """What a customer was charged for a product on one bill. Prices come only from bills."""
+    """What a party was charged (or charged the shop) for a product on one bill. Prices come only from bills."""
     bill_id: int
     date: str
     product_id: int
@@ -46,22 +68,24 @@ class BillLine(BaseModel):
 
 
 class BillIn(BaseModel):
-    customer_id: int
+    party_id: int
     date: dt.date
     note: str = ""
+    old_id: str | None = None  # number on the old paper bill, digits and slashes: "091/2453"
     lines: list[BillLine]
 
 
 class Bill(BaseModel):
     id: int
-    customer_id: int
+    party_id: int
     date: str
     note: str
+    old_id: str | None
     lines: list[BillLine]
 
 
 class PaymentIn(BaseModel):
-    customer_id: int
+    party_id: int
     type: PaymentType
     date: dt.date
     amount: str
@@ -70,7 +94,7 @@ class PaymentIn(BaseModel):
 
 class Payment(BaseModel):
     id: int
-    customer_id: int
+    party_id: int
     type: PaymentType
     date: str
     amount: str
@@ -78,7 +102,7 @@ class Payment(BaseModel):
 
 
 class Balance(BaseModel):
-    billed: str
+    billed: str  # the sum of the party's bills (for a supplier: their purchases)
     paid: str
     balance: str
 

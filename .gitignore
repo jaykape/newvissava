@@ -1,3 +1,6 @@
 node_modules
 dist
 .env.local
+
+# Database backup and migration files for moving to another laptop (contains all shop data)
+migrate/
